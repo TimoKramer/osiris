@@ -7,6 +7,7 @@ class LDAPInterface
 
     private $connection;
     private $bind;
+    private ?Groups $groups = null;
     private $openldap = false;
     private $userkey = 'samaccountname';
     private $uniqueid = 'objectguid';
@@ -231,6 +232,7 @@ class LDAPInterface
             $res[] = [
                 'username' => $username,
                 'uniqueid' => $uniqueid,
+                'displayname' => $entry[$this->keys['displayname']][0] ?? null,
                 'is_active' => $this->isActive($entry)
             ];
         }
@@ -323,7 +325,7 @@ class LDAPInterface
 
     public function newUser($username)
     {
-        $Groups = new Groups();
+        $Groups = $this->groups ??= new Groups();
 
         $user = $this->fetchUser($username);
         if (empty($user) || $user['count'] == 0) {

@@ -107,6 +107,8 @@ if ($action === 'view') {
         $activeGuests[] = $ga['username'];
     }
 
+    // the session lock would block all other requests of this user during the LDAP query
+    session_write_close();
     $users = getUsers();
     if (isset($users['msg'])) {
         echo "<div class='alert signal mb-10'>" . $users['msg'] . "</div>";
@@ -153,6 +155,7 @@ if ($action === 'view') {
         $active = $user['is_active'] ?? false;
         $exists = false;
         $dbactive = false;
+        $USER = null;
 
         // first: check if user is in database
         if (!empty($uniqueid)) {
@@ -167,8 +170,7 @@ if ($action === 'view') {
             $exists = true;
             $name = $USER['displayname'];
         } else {
-            $USER = newUser($username);
-            $name = $USER['displayname'] ?? $username;
+            $name = $user['displayname'] ?? $username;
         }
 
         // check if username is on the blacklist

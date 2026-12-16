@@ -422,6 +422,9 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
 
 
     if (isset($_POST['add'])) {
+        // the session lock would block all other requests of this user during the import
+        session_write_close();
+        $LDAP = new LDAPInterface();
         foreach ($_POST['add'] as $username) {
             // check if user exists
             $USER = $DB->getPerson($username);
@@ -429,7 +432,7 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
                 echo "<p><i class='ph ph-warning text-warning'></i> $username already exists.</p>";
                 continue;
             }
-            $new_user = newUser($username);
+            $new_user = $LDAP->newUser($username);
             if (empty($new_user)) {
                 echo "<p><i class='ph ph-warning text-danger'></i> $username did not exist.</p>";
                 continue;
